@@ -1,0 +1,1042 @@
+<!-- Removido JS visível do início do arquivo. O JS correto está apenas dentro da tag <script> ao final do HTML. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Controle de Horas Mensais</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1976d2 0%, #42a5f5 45%, #e3f2fd 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 32px auto;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(4px);
+            padding: 24px 24px 28px 24px;
+            border-radius: 16px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.12);
+        }
+
+        h1 {
+            margin: 0 0 8px 0;
+            font-size: 1.6rem;
+            color: #0d47a1;
+        }
+
+        .subtitulo {
+            margin: 0 0 20px 0;
+            color: #546e7a;
+            font-size: 0.95rem;
+        }
+
+        .filtros {
+            margin-bottom: 18px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: #e3f2fd;
+            border: 1px solid #bbdefb;
+        }
+
+        .tab-header {
+            margin-bottom: 10px;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .tab-btn {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            background: transparent;
+            color: #1565c0;
+            cursor: pointer;
+                agendarAutoSalvar();
+            font-weight: 600;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+        }
+
+        .tab-btn.active {
+            background: #1976d2;
+            color: #fff;
+            border-color: #1976d2;
+            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.32);
+        }
+
+        .tab-btn:not(.active) {
+            background: rgba(255, 255, 255, 0.9);
+            border-color: #bbdefb;
+        }
+
+        .tab-content {
+            animation: fadeIn 0.18s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .table-wrapper {
+            border-radius: 12px;
+            border: 1px solid #e0e0e0;
+            overflow: hidden;
+            background: #fff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+                adicionarAtividadeLinha(row);
+        th, td {
+            padding: 8px 6px;
+            border-bottom: 1px solid #eeeeee;
+            text-align: center;
+        }
+
+        thead th {
+            background: #f5f5f5;
+            color: #455a64;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        tbody tr:nth-child(even):not(.weekend) {
+            background: #fafafa;
+        }
+
+        tbody tr:hover {
+            background: #e3f2fd;
+        }
+
+        tr.weekend {
+            background: #eceff1;
+            color: #78909c;
+        }
+
+        input, textarea, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 5px 6px;
+        }
+            border-radius: 6px;
+            border: 1px solid #cfd8dc;
+            font-family: inherit;
+            font-size: 0.8rem;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            border-color: #1976d2;
+            box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.22);
+            background: #fdfefe;
+        }
+
+        textarea {
+            min-width: 220px;
+            max-width: 500px;
+            resize: vertical;
+        }
+
+        .horas {
+            font-weight: 600;
+            color: #1b5e20;
+        }
+
+        .btn-primary,
+        .btn-success {
+            padding: 7px 16px;
+            border-radius: 999px;
+            border: 1px solid transparent;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+        }
+
+        .btn-primary {
+            background: #1976d2;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(25, 118, 210, 0.3);
+        }
+
+        .btn-primary:hover {
+            background: #1565c0;
+        }
+
+        .btn-success {
+            background: #2e7d32;
+            color: #fff;
+            box-shadow: 0 2px 6px rgba(46, 125, 50, 0.3);
+        }
+
+        .btn-success:hover {
+            background: #1b5e20;
+        }
+
+        .btn-icon-circle {
+            margin-left: 6px;
+            background: #eceff1;
+            border: none;
+            border-radius: 50%;
+            width: 22px;
+            height: 22px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #546e7a;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .btn-icon-circle:hover {
+            background: #cfd8dc;
+        }
+
+        .btn-icon-circle.remove {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        .btn-icon-circle.remove:hover {
+            background: #ffcdd2;
+        }
+
+        .attachments-list {
+            text-align: left;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .attachment-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 4px;
+            font-size: 0.7rem;
+            background: #eceff1;
+            border-radius: 999px;
+            padding: 2px 6px 2px 8px;
+            margin-bottom: 3px;
+        }
+
+        .attachment-item button {
+            border: none;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            background: #ffcdd2;
+            color: #b71c1c;
+            font-size: 0.7rem;
+        }
+
+        .popup-msg {
+            position: fixed;
+            right: 16px;
+            bottom: 16px;
+            background: #263238;
+            color: #fff;
+            padding: 10px 16px;
+            border-radius: 8px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+            z-index: 9999;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .popup-msg.ok { background:#2e7d32; }
+        .popup-msg.erro { background:#c62828; }
+
+        #semana-totais {
+            margin-top: 16px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #1b5e20;
+        }
+
+        @media (max-width: 980px) {
+            .container {
+                margin: 16px;
+                padding: 18px 14px 22px 14px;
+            }
+
+            table {
+                font-size: 0.8rem;
+            }
+
+            h1 {
+                font-size: 1.3rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Controle de Horas Mensais</h1>
+    <p class="subtitulo">Lance suas horas, anexe evidências por mantis e gere relatórios em PDF em poucos cliques.</p>
+    <div class="tab-header">
+        <button type="button" id="tab-btn-lancamento" class="tab-btn active">Lançamento de horas</button>
+        <button type="button" id="tab-btn-pdf" class="tab-btn">Gerar PDF</button>
+    </div>
+
+    <div id="tab-lancamento" class="tab-content" style="display:block;">
+    <form class="filtros" method="get">
+        <div style="display: flex; gap: 16px; align-items: center; flex-wrap: wrap;">
+            <label for="ano" style="font-weight: bold;">Ano:</label>
+            <select name="ano" id="ano">
+                {% for a in range(min_ano, max_ano + 1) %}
+                <option value="{{a}}" {% if a == ano %}selected{% endif %}>{{a}}</option>
+                {% endfor %}
+            </select>
+            <label for="mes" style="font-weight: bold;">Mês:</label>
+            <select name="mes" id="mes">
+                {% set nomes_meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'] %}
+                {% for m in range(1, 13) %}
+                <option value="{{m}}" {% if m == mes %}selected{% endif %}>{{nomes_meses[m-1]}}</option>
+                {% endfor %}
+            </select>
+            <button type="submit" class="btn-primary">Filtrar</button>
+        </div>
+    </form>
+    <div class="table-wrapper">
+    <table>
+        <thead>
+        <tr>
+            <th>Dia</th>
+            <th>Mantis</th>
+            <th>Hora Inicial</th>
+            <th>Hora Final</th>
+            <th>Descrição da Atividade</th>
+            <th>Anexos</th>
+            <th>Arquivos</th>
+            <th>Qtd. Horas Gastas</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for d in dias %}
+        <tr class="{% if d.is_weekend %}weekend{% endif %}" data-dia="{{d.dia}}" data-weekday="{{d.data}}">
+            <td style="position:relative;">
+                {{'%02d' % d.dia}}
+                <button type="button" class="add-atividade btn-icon-circle" title="Adicionar atividade">+</button>
+                <!-- O botão de remover será inserido via JS nas atividades extras -->
+            </td>
+            <td><input type="text" name="mantis_{{d.dia}}_0" placeholder="Nº mantis"></td>
+            <td><input type="text" name="inicio_{{d.dia}}_0" class="hora-inicio" placeholder="HH:MM" maxlength="5" pattern="^([01]\d|2[0-3]):([0-5]\d)$"></td>
+            <td><input type="text" name="fim_{{d.dia}}_0" class="hora-fim" placeholder="HH:MM" maxlength="5" pattern="^([01]\d|2[0-3]):([0-5]\d)$"></td>
+            <td>
+                <textarea name="desc_{{d.dia}}_0" rows="2" placeholder="Descrição..."></textarea>
+            </td>
+            <td>
+                <button type="button" class="btn-upload-anexos btn-success" title="Enviar arquivos para esta mantis" style="font-size:12px; padding:4px 10px;">Enviar arquivos</button>
+            </td>
+            <td class="attachments-cell"></td>
+            <td class="horas">0.0</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    </div>
+    <div id="semana-totais"></div>
+    <div id="mantis-consolidado" style="margin-top:8px; font-size:0.9rem; color:#37474f;"></div>
+
+    <!-- Formulário oculto para upload de anexos por mantis -->
+    <form id="form-upload-mantis" action="{{ url_for('upload_mantis_images') }}" method="post" enctype="multipart/form-data" style="display:none;">
+        <input type="hidden" id="mantis_id" name="mantis_id">
+        <input type="file" id="input_anexos" name="images" multiple accept="image/*">
+    </form>
+    </div> <!-- fim tab-lancamento -->
+
+    <div id="tab-pdf" class="tab-content" style="display:none; margin-top:8px;">
+        <h2>Gerar PDF</h2>
+        <p>Selecione o ano, mês e o número da mantis para gerar o PDF com as atividades e anexos.</p>
+        <div style="margin-bottom:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <label for="ano_pdf" style="font-weight:bold;">Ano:</label>
+            <select id="ano_pdf" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc;">
+                {% for a in range(min_ano, max_ano + 1) %}
+                <option value="{{a}}" {% if a == ano %}selected{% endif %}>{{a}}</option>
+                {% endfor %}
+            </select>
+            <label for="mes_pdf" style="font-weight:bold;">Mês:</label>
+            <select id="mes_pdf" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc;">
+                {% set nomes_meses = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'] %}
+                {% for m in range(1, 13) %}
+                <option value="{{m}}" {% if m == mes %}selected{% endif %}>{{nomes_meses[m-1]}}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div style="margin-bottom:16px; display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+            <label for="mantis_pdf_select" style="font-weight:bold;">Mantis:</label>
+            <select id="mantis_pdf_select" style="padding:6px 10px; border-radius:6px; border:1px solid #ccc; min-width:160px;">
+                <option value="">-- selecione --</option>
+            </select>
+            <button type="button" id="btn-gerar-pdf" style="padding:7px 18px; background:#1976d2; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Gerar PDF</button>
+            <button type="button" id="btn-gerar-todos" style="padding:7px 18px; background:#388e3c; color:#fff; border:none; border-radius:6px; font-weight:bold; cursor:pointer;">Gerar todos os PDFs do mês</button>
+        </div>
+
+        <small>O combo de mantis é montado automaticamente com base nos números informados na aba de lançamento de horas.</small>
+    </div>
+</div>
+<script>
+    // Controle de auto-salvamento e carga do mês
+    let autoSaveTimeout = null;
+    let carregandoMes = false;
+
+    function coletarTodasAtividadesMes() {
+        const linhas = Array.from(document.querySelectorAll('tbody tr[data-dia]'));
+        const atividades = [];
+        linhas.forEach(function(row) {
+            const mantisInput = row.querySelector('input[name^="mantis_"]');
+            const inicioEl = row.querySelector('.hora-inicio');
+            const fimEl = row.querySelector('.hora-fim');
+            const descEl = row.querySelector('textarea[name^="desc_"]');
+            const dia = row.getAttribute('data-dia');
+
+            const mantis = mantisInput ? (mantisInput.value || '').trim() : '';
+            const inicio = inicioEl ? (inicioEl.value || '').trim() : '';
+            const fim = fimEl ? (fimEl.value || '').trim() : '';
+            const descricao = descEl ? (descEl.value || '').trim() : '';
+
+            if (!(mantis || inicio || fim || descricao)) {
+                return; // linha totalmente vazia
+            }
+
+            atividades.push({ dia: dia, mantis: mantis, inicio: inicio, fim: fim, descricao: descricao });
+        });
+        return atividades;
+    }
+
+    function salvarMesNoServidor() {
+        const anoSel = document.getElementById('ano');
+        const mesSel = document.getElementById('mes');
+        if (!anoSel || !mesSel) return;
+        const ano = parseInt(anoSel.value, 10);
+        const mes = parseInt(mesSel.value, 10);
+        if (isNaN(ano) || isNaN(mes)) return;
+
+        const atividades = coletarTodasAtividadesMes();
+
+        fetch('/api/atividades/mes', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ ano: ano, mes: mes, atividades: atividades })
+        }).catch(function(){
+            // Falha silenciosa; o usuário ainda consegue usar a tela normalmente
+        });
+    }
+
+    function agendarAutoSalvar() {
+        if (carregandoMes) return;
+        if (autoSaveTimeout) {
+            clearTimeout(autoSaveTimeout);
+        }
+        autoSaveTimeout = setTimeout(salvarMesNoServidor, 1200);
+    }
+
+    function adicionarAtividadeLinha(row) {
+        if (!row) return null;
+        const dia = row.getAttribute('data-dia');
+        const tbody = row.parentElement;
+        const atividades = Array.from(tbody.querySelectorAll('tr[data-dia="' + dia + '"]'));
+        const idx = atividades.length;
+        const nova = row.cloneNode(true);
+        nova.querySelectorAll('input, textarea').forEach(function(el) {
+            el.value = '';
+            if (el.name) {
+                el.name = el.name.replace(/_\d+$/, '_' + idx);
+            }
+        });
+        nova.querySelector('.horas').textContent = '0.0';
+        // Remove botão + da nova linha e adiciona botão de remover
+        const botaoAdd = nova.querySelector('.add-atividade');
+        if (botaoAdd) botaoAdd.remove();
+        const tdDia = nova.querySelector('td');
+        const btnRemover = document.createElement('button');
+        btnRemover.type = 'button';
+        btnRemover.textContent = '-';
+        btnRemover.title = 'Remover atividade';
+        btnRemover.style = 'margin-left:6px; background:#ffcdd2; border:none; border-radius:50%; width:22px; height:22px; font-weight:bold; color:#b71c1c; cursor:pointer;';
+        btnRemover.className = 'remover-atividade';
+        btnRemover.addEventListener('click', function() {
+            nova.remove();
+            aplicarMascaraTodosCamposHora();
+            atualizarTotaisSemana();
+            agendarAutoSalvar();
+        });
+        tdDia.appendChild(btnRemover);
+        bindCalcHoras(nova);
+        // Remove atributo data-masked e aplica máscara nos inputs da nova linha
+        nova.querySelectorAll('.hora-inicio, .hora-fim').forEach(function(input) {
+            input.removeAttribute('data-masked');
+            mascaraHora(input);
+            input.dataset.masked = '1';
+        });
+        // Configura o botão de anexos também na nova linha
+        configurarBotaoAnexosNaLinha(nova);
+        atividades[atividades.length - 1].after(nova);
+        atualizarTotaisSemana();
+        return nova;
+    }
+
+// Mascara automática para hora (HHMM → HH:MM)
+function mascaraHora(input) {
+    input.addEventListener('input', function(e) {
+        let v = input.value.replace(/\D/g, '');
+        if (v.length === 4) {
+            v = v.replace(/^(\d{2})(\d{2})$/, '$1:$2');
+            input.value = v;
+        } else if (v.length < 4) {
+            input.value = v;
+        } else if (v.length > 4) {
+            v = v.slice(0,4);
+            v = v.replace(/^(\d{2})(\d{2})$/, '$1:$2');
+            input.value = v;
+        }
+    });
+
+    // Validação ao sair do campo: deve estar entre 00:00 e 23:59
+    input.addEventListener('blur', function() {
+        const v = (input.value || '').trim();
+        if (!v) return;
+        const regex = /^([01]\d|2[0-3]):([0-5]\d)$/; // 00:00 a 23:59
+        if (!regex.test(v)) {
+            mostrarPopup('Hora inválida. Use HH:MM entre 00:00 e 23:59.', 'erro');
+            input.value = '';
+            const row = input.closest('tr');
+            if (row) {
+                const horasCell = row.querySelector('.horas');
+                if (horasCell) horasCell.textContent = '0.0';
+            }
+        }
+    });
+}
+
+function aplicarMascaraTodosCamposHora() {
+    document.querySelectorAll('.hora-inicio, .hora-fim').forEach(function(input) {
+        if (!input.dataset.masked) {
+            mascaraHora(input);
+            input.dataset.masked = '1';
+        }
+    });
+}
+aplicarMascaraTodosCamposHora();
+// Calcula horas gastas ao editar hora inicial/final
+function calcHoras(inicio, fim) {
+    if (!inicio || !fim) return '0.00';
+    // Aceita apenas formato 24h brasileiro: HH:MM
+    const regex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (!regex.test(inicio) || !regex.test(fim)) return '0.00';
+    const [hi, mi] = inicio.split(":").map(Number);
+    const [hf, mf] = fim.split(":").map(Number);
+    let t1 = hi * 60 + mi;
+    let t2 = hf * 60 + mf;
+    let diff = t2 - t1;
+    if (diff < 0) diff = 0; // Não permite negativo
+    return (diff / 60).toFixed(2);
+}
+
+function bindCalcHoras(row) {
+    function atualizar() {
+        const inicio = row.querySelector('.hora-inicio').value;
+        const fim = row.querySelector('.hora-fim').value;
+        row.querySelector('.horas').textContent = calcHoras(inicio, fim);
+        atualizarTotaisSemana();
+        agendarAutoSalvar();
+    }
+    row.querySelectorAll('.hora-inicio, .hora-fim').forEach(function(input) {
+        input.addEventListener('input', atualizar);
+        input.addEventListener('change', atualizar);
+    });
+}
+
+document.querySelectorAll('tbody tr').forEach(function(row) {
+    bindCalcHoras(row);
+    row.querySelector('.add-atividade').addEventListener('click', function() {
+        const nova = adicionarAtividadeLinha(row);
+        if (nova) {
+            agendarAutoSalvar();
+        }
+    });
+});
+
+function atualizarTotaisSemana() {
+    const tbody = document.querySelector('tbody');
+    // Remove subtotais e total geral antigos
+    tbody.querySelectorAll('.subtotal-semana, .total-mes').forEach(e => e.remove());
+    const linhas = Array.from(tbody.querySelectorAll('tr[data-dia]'));
+    let semanaAtual = null;
+    let subtotalSemana = 0;
+    let totalMes = 0;
+    let lastRow = null;
+    const horasPorMantis = {};
+    linhas.forEach(function(row, idx) {
+        const diaIso = row.getAttribute('data-weekday');
+        if (!diaIso) return;
+        const dt = new Date(diaIso);
+        const diaSemana = dt.getDay(); // 0=Dom, 1=Seg, ..., 5=Sex, 6=Sáb
+        const horas = parseFloat(row.querySelector('.horas').textContent) || 0;
+        subtotalSemana += horas;
+        totalMes += horas;
+        lastRow = row;
+        // Não insere mais subtotal semanal
+
+        // Consolida horas por mantis (somente se preenchido na linha)
+        const mantisInput = row.querySelector('input[name^="mantis_"]');
+        if (mantisInput) {
+            const mVal = (mantisInput.value || '').trim();
+            if (mVal) {
+                horasPorMantis[mVal] = (horasPorMantis[mVal] || 0) + horas;
+            }
+        }
+    });
+    // Insere total geral ao final do mês
+    if (lastRow) {
+        const totalTr = document.createElement('tr');
+        totalTr.className = 'total-mes';
+        totalTr.innerHTML = `<td colspan="5" style="text-align:right;font-weight:bold;background:#c8e6c9;">Total geral do mês</td><td style="font-weight:bold;background:#c8e6c9;color:#388e3c;">${totalMes.toFixed(2)}</td>`;
+        lastRow.parentElement.appendChild(totalTr);
+    }
+
+    // Atualiza quadro de consolidado por mantis
+    const divCons = document.getElementById('mantis-consolidado');
+    if (divCons) {
+        const mantisIds = Object.keys(horasPorMantis).sort();
+        if (!mantisIds.length) {
+            divCons.textContent = '';
+        } else {
+            let html = '<strong>Consolidado por mantis:</strong> ';
+            html += mantisIds
+                .map(function(m){ return `Mantis ${m}: <strong>${horasPorMantis[m].toFixed(2)} h</strong>`; })
+                .join(' &nbsp; | &nbsp; ');
+            divCons.innerHTML = html;
+        }
+    }
+}
+
+function getWeekNumber(d) {
+    // Retorna número da semana ISO (segunda a domingo)
+    d = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+    const dayNum = d.getUTCDay() || 7;
+    d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+    const yearStart = new Date(Date.UTC(d.getUTCFullYear(),0,1));
+    return Math.ceil((((d - yearStart) / 86400000) + 1)/7);
+}
+
+// Atualiza totais ao carregar
+window.addEventListener('DOMContentLoaded', function() {
+    aplicarMascaraTodosCamposHora();
+    atualizarTotaisSemana();
+    inicializarBotoesAnexos();
+    inicializarAbas();
+    atualizarComboMantisPdf();
+    carregarAtividadesMes();
+});
+function inicializarBotoesAnexos() {
+    const inputAnexos = document.getElementById('input_anexos');
+    const form = document.getElementById('form-upload-mantis');
+    if (!inputAnexos || !form) return;
+
+    document.querySelectorAll('.btn-upload-anexos').forEach(function(btn){
+        configurarBotaoAnexosNaLinha(btn.closest('tr'));
+    });
+}
+
+function configurarBotaoAnexosNaLinha(row) {
+    if (!row) return;
+    const btn = row.querySelector('.btn-upload-anexos');
+    const inputAnexos = document.getElementById('input_anexos');
+    const form = document.getElementById('form-upload-mantis');
+    if (!btn || !inputAnexos || !form) return;
+
+    btn.onclick = function() {
+        const mantisInput = row.querySelector('input[name^="mantis_"]');
+        if (!mantisInput) return;
+        const mantis = (mantisInput.value || '').trim();
+        if (!mantis) {
+            alert('Preencha o número da mantis nesta linha antes de enviar anexos.');
+            mantisInput.focus();
+            return;
+        }
+        const mantisHidden = document.getElementById('mantis_id');
+        if (mantisHidden) mantisHidden.value = mantis;
+
+        // Captura informações da linha (data e horários) para atrelar a imagem à atividade específica
+        const dataAtividade = row.getAttribute('data-weekday') || '';
+        const inicioEl = row.querySelector('.hora-inicio');
+        const fimEl = row.querySelector('.hora-fim');
+        const inicioVal = inicioEl ? (inicioEl.value || '') : '';
+        const fimVal = fimEl ? (fimEl.value || '') : '';
+
+        // Quando o usuário escolher arquivos, envia via fetch sem recarregar a página
+        inputAnexos.onchange = function() {
+            if (inputAnexos.files && inputAnexos.files.length > 0) {
+                const formData = new FormData();
+                formData.append('mantis_id', mantisHidden.value);
+                formData.append('data_atividade', dataAtividade);
+                formData.append('inicio', inicioVal);
+                formData.append('fim', fimVal);
+                for (let i = 0; i < inputAnexos.files.length; i++) {
+                    formData.append('images', inputAnexos.files[i]);
+                }
+
+                fetch(form.action, {
+                    method: 'POST',
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+                    body: formData
+                }).then(function(resp) {
+                    return resp.json().catch(function(){ return null; });
+                }).then(function(data) {
+                    if (!data || !data.ok) {
+                        mostrarPopup('Erro ao enviar anexos da mantis ' + mantis + '.', 'erro');
+                        return;
+                    }
+                    mostrarPopup('Anexos da mantis ' + mantis + ' enviados com sucesso.', 'ok');
+                    if (Array.isArray(data.attachments)) {
+                        atualizarListaAnexosLinha(row, data.attachments);
+                    }
+                }).catch(function() {
+                    mostrarPopup('Erro ao enviar anexos da mantis ' + mantis + '.', 'erro');
+                }).finally(function() {
+                    inputAnexos.value = '';
+                });
+            }
+        };
+
+        inputAnexos.click();
+    };
+}
+
+function atualizarListaAnexosLinha(row, attachments) {
+    let cell = row.querySelector('.attachments-cell');
+    if (!cell) return;
+    if (!cell._container) {
+        const div = document.createElement('div');
+        div.className = 'attachments-list';
+        div.style.textAlign = 'left';
+        div.style.maxHeight = '120px';
+        div.style.overflowY = 'auto';
+        cell.appendChild(div);
+        cell._container = div;
+    }
+    const container = cell._container;
+
+    attachments.forEach(function(att) {
+        const item = document.createElement('div');
+        item.className = 'attachment-item';
+        item.style.display = 'flex';
+        item.style.alignItems = 'center';
+        item.style.justifyContent = 'space-between';
+        item.style.gap = '4px';
+        item.style.fontSize = '11px';
+
+        const span = document.createElement('span');
+        span.textContent = att.original_name || att.stored_name;
+        span.title = att.stored_name;
+
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.textContent = 'X';
+        btnDel.title = 'Excluir anexo';
+        btnDel.style.border = 'none';
+        btnDel.style.borderRadius = '50%';
+        btnDel.style.width = '18px';
+        btnDel.style.height = '18px';
+        btnDel.style.cursor = 'pointer';
+        btnDel.style.background = '#ffcdd2';
+        btnDel.style.color = '#b71c1c';
+
+        btnDel.addEventListener('click', function(){
+            excluirAnexo(att.mantis_id, att.stored_name, item);
+        });
+
+        item.appendChild(span);
+        item.appendChild(btnDel);
+        container.appendChild(item);
+    });
+}
+
+function excluirAnexo(mantisId, storedName, domItem) {
+    fetch('/mantis/attachment/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mantis_id: mantisId, stored_name: storedName })
+    }).then(function(resp){
+        return resp.json().catch(function(){ return null; });
+    }).then(function(data){
+        if (data && data.ok) {
+            if (domItem && domItem.parentElement) {
+                domItem.parentElement.removeChild(domItem);
+            }
+            mostrarPopup('Anexo removido com sucesso.', 'ok');
+        } else {
+            mostrarPopup('Erro ao remover anexo.', 'erro');
+        }
+    }).catch(function(){
+        mostrarPopup('Erro ao remover anexo.', 'erro');
+    });
+}
+
+function mostrarPopup(mensagem, tipo) {
+    const div = document.createElement('div');
+    div.className = 'popup-msg ' + (tipo === 'erro' ? 'erro' : 'ok');
+    div.textContent = mensagem;
+    document.body.appendChild(div);
+    setTimeout(function(){
+        div.remove();
+    }, 3000);
+}
+
+function carregarAtividadesMes() {
+    const anoSel = document.getElementById('ano');
+    const mesSel = document.getElementById('mes');
+    if (!anoSel || !mesSel) return;
+    const ano = parseInt(anoSel.value, 10);
+    const mes = parseInt(mesSel.value, 10);
+    if (isNaN(ano) || isNaN(mes)) return;
+
+    carregandoMes = true;
+    fetch('/api/atividades/mes?ano=' + ano + '&mes=' + mes)
+        .then(function(resp){ return resp.json().catch(function(){ return null; }); })
+        .then(function(data){
+            if (!data || !data.ok || !Array.isArray(data.atividades)) return;
+            const porDia = {};
+            data.atividades.forEach(function(a){
+                const diaKey = String(a.dia);
+                if (!porDia[diaKey]) porDia[diaKey] = [];
+                porDia[diaKey].push(a);
+            });
+
+            Object.keys(porDia).sort(function(a,b){ return parseInt(a,10) - parseInt(b,10); }).forEach(function(diaKey){
+                const baseRow = document.querySelector('tbody tr[data-dia="' + diaKey + '"]');
+                if (!baseRow) return;
+                const lista = porDia[diaKey];
+                let currentRow = baseRow;
+                lista.forEach(function(ativ, idx){
+                    if (idx > 0) {
+                        const nova = adicionarAtividadeLinha(baseRow);
+                        if (nova) currentRow = nova;
+                    }
+                    const mantisInput = currentRow.querySelector('input[name^="mantis_"]');
+                    const inicioEl = currentRow.querySelector('.hora-inicio');
+                    const fimEl = currentRow.querySelector('.hora-fim');
+                    const descEl = currentRow.querySelector('textarea[name^="desc_"]');
+                    if (mantisInput) mantisInput.value = ativ.mantis || '';
+                    if (inicioEl) inicioEl.value = ativ.inicio || '';
+                    if (fimEl) fimEl.value = ativ.fim || '';
+                    if (descEl) descEl.value = ativ.descricao || '';
+                });
+            });
+
+            aplicarMascaraTodosCamposHora();
+            atualizarTotaisSemana();
+            atualizarComboMantisPdf();
+        })
+        .finally(function(){ carregandoMes = false; });
+}
+
+function inicializarAbas() {
+    const btnLanc = document.getElementById('tab-btn-lancamento');
+    const btnPdf = document.getElementById('tab-btn-pdf');
+    const tabLanc = document.getElementById('tab-lancamento');
+    const tabPdf = document.getElementById('tab-pdf');
+    if (!btnLanc || !btnPdf || !tabLanc || !tabPdf) return;
+
+    btnLanc.addEventListener('click', function(){
+        btnLanc.classList.add('active');
+        btnPdf.classList.remove('active');
+        tabLanc.style.display = 'block';
+        tabPdf.style.display = 'none';
+    });
+
+    btnPdf.addEventListener('click', function(){
+        btnPdf.classList.add('active');
+        btnLanc.classList.remove('active');
+        tabLanc.style.display = 'none';
+        tabPdf.style.display = 'block';
+    });
+}
+
+function coletarAtividadesPorMantis(mantis) {
+    const linhas = Array.from(document.querySelectorAll('tbody tr[data-dia]'));
+    const atividades = [];
+    linhas.forEach(function(row) {
+        const mantisInput = row.querySelector('input[name^="mantis_"]');
+        if (!mantisInput) return;
+        const val = (mantisInput.value || '').trim();
+        if (val !== mantis) return;
+        const dia = row.getAttribute('data-dia');
+        const inicioEl = row.querySelector('.hora-inicio');
+        const fimEl = row.querySelector('.hora-fim');
+        const descEl = row.querySelector('textarea[name^="desc_"]');
+        const inicio = inicioEl ? inicioEl.value : '';
+        const fim = fimEl ? fimEl.value : '';
+        const descricao = descEl ? (descEl.value || '') : '';
+        atividades.push({ dia: dia, inicio: inicio, fim: fim, descricao: descricao });
+    });
+    return atividades;
+}
+
+function atualizarComboMantisPdf() {
+    const select = document.getElementById('mantis_pdf_select');
+    if (!select) return;
+    const mantisSet = new Set();
+    document.querySelectorAll('input[name^="mantis_"]').forEach(function(inp){
+        const v = (inp.value || '').trim();
+        if (v) mantisSet.add(v);
+    });
+    const valores = Array.from(mantisSet);
+    valores.sort();
+    select.innerHTML = '<option value="">-- selecione --</option>';
+    valores.forEach(function(v){
+        const opt = document.createElement('option');
+        opt.value = v;
+        opt.textContent = v;
+        select.appendChild(opt);
+    });
+}
+
+// Atualiza combo quando o usuário altera algum campo de mantis
+document.addEventListener('input', function(e){
+    if (e.target && e.target.name) {
+        if (e.target.name.startsWith('mantis_')) {
+            atualizarComboMantisPdf();
+            agendarAutoSalvar();
+        } else if (e.target.name.startsWith('desc_')) {
+            agendarAutoSalvar();
+        }
+    }
+});
+
+// Ação do botão Gerar PDF
+document.addEventListener('DOMContentLoaded', function(){
+    const btn = document.getElementById('btn-gerar-pdf');
+    const btnTodos = document.getElementById('btn-gerar-todos');
+    if (btn) btn.addEventListener('click', function(){
+        const selectMantis = document.getElementById('mantis_pdf_select');
+        const anoSel = document.getElementById('ano_pdf');
+        const mesSel = document.getElementById('mes_pdf');
+        const mantis = selectMantis ? (selectMantis.value || '').trim() : '';
+        if (!mantis) {
+            alert('Selecione um número de mantis.');
+            return;
+        }
+        const atividades = coletarAtividadesPorMantis(mantis);
+        const payload = {
+            mantis_id: mantis,
+            ano: anoSel ? parseInt(anoSel.value, 10) : null,
+            mes: mesSel ? parseInt(mesSel.value, 10) : null
+        };
+
+        // Se houver atividades preenchidas na tela, envia junto;
+        // caso contrário, o backend usará o histórico do banco.
+        if (atividades.length) {
+            payload.atividades = atividades;
+        }
+
+        fetch('/mantis/pdf/from-data', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function(resp){
+            if (!resp.ok) {
+                return resp.json().then(function(err){
+                    throw new Error(err.error || 'Erro ao gerar PDF.');
+                }).catch(function(){
+                    throw new Error('Erro ao gerar PDF.');
+                });
+            }
+            return resp.blob();
+        }).then(function(blob){
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mantis_' + mantis + '_relatorio.pdf';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }).catch(function(err){
+            alert(err.message || 'Erro ao gerar PDF.');
+        });
+    });
+
+    if (btnTodos) btnTodos.addEventListener('click', function(){
+        const anoSel = document.getElementById('ano_pdf');
+        const mesSel = document.getElementById('mes_pdf');
+        const ano = anoSel ? parseInt(anoSel.value, 10) : null;
+        const mes = mesSel ? parseInt(mesSel.value, 10) : null;
+
+        const selectMantis = document.getElementById('mantis_pdf_select');
+        if (!selectMantis) return;
+        const mantisList = [];
+        for (let i = 0; i < selectMantis.options.length; i++) {
+            const v = (selectMantis.options[i].value || '').trim();
+            if (!v) continue;
+            const atividades = coletarAtividadesPorMantis(v);
+            const item = { mantis_id: v };
+            if (atividades.length) {
+                item.atividades = atividades;
+            }
+            mantisList.push(item);
+        }
+
+        if (!mantisList.length) {
+            alert('Nenhum mantis encontrado para gerar PDFs.');
+            return;
+        }
+
+        const payload = {
+            ano: ano,
+            mes: mes,
+            mantis_list: mantisList
+        };
+
+        fetch('/mantis/pdf/batch', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        }).then(function(resp){
+            if (!resp.ok) {
+                return resp.json().then(function(err){
+                    throw new Error(err.error || 'Erro ao gerar PDFs.');
+                }).catch(function(){
+                    throw new Error('Erro ao gerar PDFs.');
+                });
+            }
+            return resp.blob();
+        }).then(function(blob){
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'mantis_pdfs_' + (ano || '') + '_' + (mes || '') + '.zip';
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }).catch(function(err){
+            console.error('Erro ao gerar PDFs em lote', err);
+            alert(err.message || 'Erro ao gerar PDFs em lote.');
+        });
+    });
+});
+</script>
+</body>
+</html>

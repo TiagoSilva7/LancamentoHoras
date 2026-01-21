@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerar PDF por Mantis</title>
+    <style>
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #1976d2 0%, #42a5f5 45%, #e3f2fd 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .container {
+            max-width: 520px;
+            width: 100%;
+            margin: 24px;
+            background: rgba(255, 255, 255, 0.97);
+            backdrop-filter: blur(4px);
+            padding: 26px 24px 22px 24px;
+            border-radius: 16px;
+            box-shadow: 0 14px 40px rgba(0, 0, 0, 0.14);
+        }
+        h1 {
+            margin: 0 0 10px 0;
+            color: #0d47a1;
+            font-size: 1.5rem;
+        }
+        p {
+            margin: 0 0 16px 0;
+            color: #455a64;
+            font-size: 0.95rem;
+        }
+        select {
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #cfd8dc;
+            min-width: 220px;
+            font-size: 0.9rem;
+        }
+        select:focus {
+            outline: none;
+            border-color: #1976d2;
+            box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.22);
+        }
+        button {
+            padding: 9px 18px;
+            border-radius: 999px;
+            border: none;
+            background: #1976d2;
+            color: #fff;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.35);
+        }
+        button:hover {
+            background: #1565c0;
+        }
+        .mensagem {
+            margin-top: 16px;
+            color: #d32f2f;
+            font-size: 0.9rem;
+        }
+        a {
+            color: #1976d2;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Gerar PDF por Mantis</h1>
+    <p>Selecione um mantis que já tenha imagens anexadas para gerar o PDF.</p>
+
+    {% if mantis_ids %}
+    <form method="post">
+        <label for="mantis_id" style="font-weight:bold;">Mantis:</label><br>
+        <select name="mantis_id" id="mantis_id" required style="min-width:220px; margin-top:6px;">
+            <option value="">-- selecione --</option>
+            {% for m in mantis_ids %}
+            <option value="{{ m }}">{{ m }}</option>
+            {% endfor %}
+        </select>
+        <div style="margin-top:16px;">
+            <button type="submit">Gerar PDF</button>
+        </div>
+    </form>
+    {% else %}
+    <p>Nenhum mantis com imagens foi encontrado. Volte à tela de controle de horas para enviar imagens.</p>
+    {% endif %}
+
+    {% if erro %}
+    <div class="mensagem">{{ erro }}</div>
+    {% endif %}
+
+    <div style="margin-top:24px;">
+        <a href="/" target="_self">&larr; Voltar para o controle de horas</a>
+    </div>
+</div>
+</body>
+</html>

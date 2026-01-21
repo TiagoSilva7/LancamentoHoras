@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bem-vindo ao Controle de Horas</title>
+  <style>
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: linear-gradient(120deg, #1976d2 0%, #42a5f5 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Arial, sans-serif;
+    }
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 24px #0002;
+      padding: 40px 32px 32px 32px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+    .card h1 {
+      color: #1976d2;
+      font-size: 2.1rem;
+      margin-bottom: 8px;
+    }
+    .card p {
+      color: #444;
+      font-size: 1.1rem;
+      margin-bottom: 18px;
+    }
+    .acessar-btn {
+      background: linear-gradient(90deg, #1976d2 60%, #42a5f5 100%);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 0;
+      width: 100%;
+      font-size: 1.1rem;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 2px 8px #1976d230;
+      transition: background 0.2s, box-shadow 0.2s;
+    }
+    .acessar-btn:hover {
+      background: linear-gradient(90deg, #1565c0 60%, #1976d2 100%);
+      box-shadow: 0 4px 16px #1976d240;
+    }
+    @media (max-width: 500px) {
+      .card { padding: 24px 8px; }
+      .card h1 { font-size: 1.3rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Controle de Horas</h1>
+    <p>Bem-vindo! Gerencie suas horas mensais de forma simples e visual.<br> Clique abaixo para acessar o sistema.</p>
+    <a href="/" class="acessar-btn">Acessar Controle de Horas</a>
+  </div>
+</body>
+</html>
