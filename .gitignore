@@ -1,9 +1,12 @@
 .venv/
+venv/
 __pycache__/
 *.pyc
+*.log
 build/
 dist/
 dist_zip/
 uploads/
 horas.db
 .env
+.vscode/
