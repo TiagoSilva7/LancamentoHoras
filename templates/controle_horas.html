@@ -465,6 +465,14 @@
             }
         });
         nova.querySelector('.horas').textContent = '0.0';
+        // Garante que a nova atividade comece sem anexos herdados da anterior
+        const attachCell = nova.querySelector('.attachments-cell');
+        if (attachCell) {
+            attachCell.innerHTML = '';
+            if (attachCell._container) {
+                delete attachCell._container;
+            }
+        }
         // Remove botão + da nova linha e adiciona botão de remover
         const botaoAdd = nova.querySelector('.add-atividade');
         if (botaoAdd) botaoAdd.remove();
@@ -523,54 +531,107 @@ function mascaraHora(input) {
             const row = input.closest('tr');
             if (row) {
                 const horasCell = row.querySelector('.horas');
-                if (horasCell) horasCell.textContent = '0.0';
+                if (horasCell) horasCell.textContent = '0:00';
+            }
+            return;
+        }
+
+        // Regra simples: se for campo de hora final, não permitir valor menor que a hora inicial
+        if (input.classList.contains('hora-fim')) {
+            const row = input.closest('tr');
+            if (row) {
+                const inicioEl = row.querySelector('.hora-inicio');
+                const inicio = (inicioEl && inicioEl.value ? inicioEl.value.trim() : '');
+                const fim = v;
+                if (inicio && fim && fim < inicio) {
+                    mostrarPopup('Hora final não pode ser menor que a hora inicial.', 'erro');
+                    input.value = '';
+                    const horasCell = row.querySelector('.horas');
+                    if (horasCell) horasCell.textContent = '0:00';
+                }
             }
         }
     });
 }
 
-function aplicarMascaraTodosCamposHora() {
-    document.querySelectorAll('.hora-inicio, .hora-fim').forEach(function(input) {
-        if (!input.dataset.masked) {
-            mascaraHora(input);
-            input.dataset.masked = '1';
-        }
-    });
-}
-aplicarMascaraTodosCamposHora();
-// Calcula horas gastas ao editar hora inicial/final
-function calcHoras(inicio, fim) {
-    if (!inicio || !fim) return '0.00';
-    // Aceita apenas formato 24h brasileiro: HH:MM
+function validarIntervaloHoras(row) {
+    const inicioEl = row.querySelector('.hora-inicio');
+    const fimEl = row.querySelector('.hora-fim');
+    const horasCell = row.querySelector('.horas');
+
+    if (!inicioEl || !fimEl) return;
+
+    const inicio = (inicioEl.value || '').trim();
+    const fim = (fimEl.value || '').trim();
+
+    // Se um dos campos estiver vazio, limpa o cálculo e sai
+    if (!inicio || !fim) {
+        if (horasCell) horasCell.textContent = '0:00';
+        return;
+    }
+
     const regex = /^([01]\d|2[0-3]):([0-5]\d)$/;
-    if (!regex.test(inicio) || !regex.test(fim)) return '0.00';
+    if (!regex.test(inicio) || !regex.test(fim)) return;
+
+    const [hi, mi] = inicio.split(':').map(Number);
+    const [hf, mf] = fim.split(':').map(Number);
+    
+    const tIni = hi * 60 + mi;
+    const tFim = hf * 60 + mf;
+
+    if (tFim < tIni) {
+        // Usamos setTimeout para garantir que o alerta não trave o ciclo de renderização
+        setTimeout(() => {
+            alert('Hora final não pode ser menor que a hora inicial.'); // Substitua por mostrarPopup se preferir
+            fimEl.value = '';
+            if (horasCell) horasCell.textContent = '0:00';
+            
+            fimEl.focus();
+        }, 10);
+    } else {
+        // Opcional: Calcular a diferença se estiver correto
+        if (horasCell) {
+            const diff = tFim - tIni;
+            const h = Math.floor(diff / 60);
+            const m = diff % 60;
+            horasCell.textContent = `${h}:${m.toString().padStart(2, '0')}`;
+        }
+    }
+}
+
+function validarIntervaloDireto(input) {
+    const row = input.closest('tr');
+    if (row) {
+        validarIntervaloHoras(row);
+    }
+}aplicarMascaraTodosCamposHora();
+// Funções de cálculo de duração em minutos e formatação H:MM
+// Retorna a diferença em minutos (pode ser negativa se fim < início) ou null se inválido
+function calcMinutos(inicio, fim) {
+    if (!inicio || !fim) return null;
+    const regex = /^([01]\d|2[0-3]):([0-5]\d)$/;
+    if (!regex.test(inicio) || !regex.test(fim)) return null;
     const [hi, mi] = inicio.split(":").map(Number);
     const [hf, mf] = fim.split(":").map(Number);
-    let t1 = hi * 60 + mi;
-    let t2 = hf * 60 + mf;
-    let diff = t2 - t1;
-    if (diff < 0) diff = 0; // Não permite negativo
-    return (diff / 60).toFixed(2);
+    const t1 = hi * 60 + mi;
+    const t2 = hf * 60 + mf;
+    return t2 - t1;
 }
 
-function bindCalcHoras(row) {
-    function atualizar() {
-        const inicio = row.querySelector('.hora-inicio').value;
-        const fim = row.querySelector('.hora-fim').value;
-        row.querySelector('.horas').textContent = calcHoras(inicio, fim);
-        atualizarTotaisSemana();
-        agendarAutoSalvar();
-    }
-    row.querySelectorAll('.hora-inicio, .hora-fim').forEach(function(input) {
-        input.addEventListener('input', atualizar);
-        input.addEventListener('change', atualizar);
-    });
+function formatHoras(minutos) {
+    if (minutos == null || minutos <= 0) return '0:00';
+    const h = Math.floor(minutos / 60);
+    const m = minutos % 60;
+    return h + ':' + String(m).padStart(2, '0');
 }
 
-document.querySelectorAll('tbody tr').forEach(function(row) {
-    bindCalcHoras(row);
-    row.querySelector('.add-atividade').addEventListener('click', function() {
-        const nova = adicionarAtividadeLinha(row);
+// Calcula horas gastas ao editar hora inicial/final (retorna string H:MM)
+function calcHoras(inicio, fim) {
+    const minutos = calcMinutos(inicio, fim);
+    return formatHoras(minutos);
+}
+
+// (validação de intervalo agora é feita diretamente no blur de .hora-fim em mascaraHora)
         if (nova) {
             agendarAutoSalvar();
         }
@@ -583,18 +644,23 @@ function atualizarTotaisSemana() {
     tbody.querySelectorAll('.subtotal-semana, .total-mes').forEach(e => e.remove());
     const linhas = Array.from(tbody.querySelectorAll('tr[data-dia]'));
     let semanaAtual = null;
-    let subtotalSemana = 0;
-    let totalMes = 0;
+    let subtotalSemana = 0; // em minutos
+    let totalMes = 0;       // em minutos
     let lastRow = null;
-    const horasPorMantis = {};
+    const horasPorMantis = {}; // valores em minutos
     linhas.forEach(function(row, idx) {
         const diaIso = row.getAttribute('data-weekday');
         if (!diaIso) return;
         const dt = new Date(diaIso);
         const diaSemana = dt.getDay(); // 0=Dom, 1=Seg, ..., 5=Sex, 6=Sáb
-        const horas = parseFloat(row.querySelector('.horas').textContent) || 0;
-        subtotalSemana += horas;
-        totalMes += horas;
+        const inicioEl = row.querySelector('.hora-inicio');
+        const fimEl = row.querySelector('.hora-fim');
+        const minutos = calcMinutos(inicioEl ? inicioEl.value : '', fimEl ? fimEl.value : '');
+        // Atualiza a célula de horas da linha com o formato H:MM
+        const horasCell = row.querySelector('.horas');
+        if (horasCell) horasCell.textContent = formatHoras(minutos);
+        subtotalSemana += minutos;
+        totalMes += minutos;
         lastRow = row;
         // Não insere mais subtotal semanal
 
@@ -603,7 +669,7 @@ function atualizarTotaisSemana() {
         if (mantisInput) {
             const mVal = (mantisInput.value || '').trim();
             if (mVal) {
-                horasPorMantis[mVal] = (horasPorMantis[mVal] || 0) + horas;
+                horasPorMantis[mVal] = (horasPorMantis[mVal] || 0) + minutos;
             }
         }
     });
@@ -611,7 +677,7 @@ function atualizarTotaisSemana() {
     if (lastRow) {
         const totalTr = document.createElement('tr');
         totalTr.className = 'total-mes';
-        totalTr.innerHTML = `<td colspan="5" style="text-align:right;font-weight:bold;background:#c8e6c9;">Total geral do mês</td><td style="font-weight:bold;background:#c8e6c9;color:#388e3c;">${totalMes.toFixed(2)}</td>`;
+        totalTr.innerHTML = `<td colspan="5" style="text-align:right;font-weight:bold;background:#c8e6c9;">Total geral do mês</td><td style="font-weight:bold;background:#c8e6c9;color:#388e3c;">${formatHoras(totalMes)}</td>`;
         lastRow.parentElement.appendChild(totalTr);
     }
 
@@ -624,7 +690,7 @@ function atualizarTotaisSemana() {
         } else {
             let html = '<strong>Consolidado por mantis:</strong> ';
             html += mantisIds
-                .map(function(m){ return `Mantis ${m}: <strong>${horasPorMantis[m].toFixed(2)} h</strong>`; })
+                .map(function(m){ return `Mantis ${m}: <strong>${formatHoras(horasPorMantis[m])} h</strong>`; })
                 .join(' &nbsp; | &nbsp; ');
             divCons.innerHTML = html;
         }

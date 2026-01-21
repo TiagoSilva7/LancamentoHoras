@@ -398,13 +398,10 @@ def build_mantis_pdf_bytes(mantis_id: str, atividades, ano=None, mes=None, Image
 
     total_horas_str = None
     if total_minutos > 0:
-        total_horas = total_minutos / 60.0
-        if abs(total_horas - round(total_horas)) < 1e-6:
-            # Inteiro: formata com 2 dígitos (ex.: 05 Hrs, 10 Hrs)
-            total_horas_str = f"{int(round(total_horas)):02d} Hrs"
-        else:
-            # Não inteiro: mantém duas casas decimais
-            total_horas_str = f"{total_horas:.2f} Hrs"
+        # Formata sempre como H:MM (ex.: 2:10 Hrs)
+        horas_int = total_minutos // 60
+        minutos_int = total_minutos % 60
+        total_horas_str = f"{horas_int}:{minutos_int:02d} Hrs"
 
     linhas = []
     if total_horas_str:
